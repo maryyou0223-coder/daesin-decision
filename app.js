@@ -508,19 +508,38 @@
 
   function wrapLines(ctx, text, maxWidth) {
     const lines = [];
-    let line = '';
-    const chars = Array.from(String(text));
-    for (let i = 0; i < chars.length; i += 1) {
-      const ch = chars[i];
-      const next = line + ch;
-      if (line && ctx.measureText(next).width > maxWidth) {
-        lines.push(line);
-        line = (ch === ' ') ? '' : ch;
-      } else {
-        line = next;
-      }
-    }
-    if (line) lines.push(line);
+    String(text).split('\n').forEach(function (para) {
+      const words = para.split(' ');
+      let line = '';
+      words.forEach(function (word) {
+        const candidate = line ? line + ' ' + word : word;
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          line = candidate;
+          return;
+        }
+        if (line) {
+          lines.push(line);
+          line = '';
+        }
+        if (ctx.measureText(word).width <= maxWidth) {
+          line = word;
+          return;
+        }
+        // 단어 하나가 한 줄을 넘으면 글자 단위로 쪼갠다
+        let chunk = '';
+        Array.from(word).forEach(function (ch) {
+          const test = chunk + ch;
+          if (chunk && ctx.measureText(test).width > maxWidth) {
+            lines.push(chunk);
+            chunk = ch;
+          } else {
+            chunk = test;
+          }
+        });
+        line = chunk;
+      });
+      if (line) lines.push(line);
+    });
     return lines;
   }
 
@@ -623,16 +642,29 @@
     ctx.fillRect(M, barY, Math.round(MAXW * d.confidence / 100), 14);
     let fy = barY + 14 + 40;
 
-    // 근거·타이밍·피할 것
+    // 근거·타이밍·피할 것 — 남는 세로 공간을 세 구역 사이에 고르게 나눈다
     const facts = [
       { label: '한 줄 근거', text: d.reason, maxLines: 2 },
       { label: '추천 타이밍', text: d.timing, maxLines: 1 },
       { label: '오늘 피할 것', text: d.avoid, maxLines: 1 }
     ];
-    facts.forEach(function (f, idx) {
-      drawText(ctx, f.label, M, fy + 26, '700 23px ' + SANS, PALETTE.accent, 'left');
+    const fits = facts.map(function (f) {
       const fit = fitLines(ctx, f.text, MAXW, f.maxLines, function (s) { return '500 ' + s + 'px ' + SANS; }, 33, 25);
       const lineH = Math.round(fit.size * 1.42);
+      const height = 26 + 16 + fit.size + (fit.lines.length - 1) * lineH + 22;
+      return { fit: fit, lineH: lineH, height: height };
+    });
+    const baseGap = 34;
+    const totalH = fits.reduce(function (acc, f) { return acc + f.height; }, 0) + baseGap * (facts.length - 1);
+    const footerLineY = 1176;
+    const available = footerLineY - 30 - fy;
+    const extra = Math.max(0, available - totalH);
+    const gap = baseGap + Math.min(64, Math.floor(extra / (facts.length - 1)));
+
+    facts.forEach(function (f, idx) {
+      const fit = fits[idx].fit;
+      const lineH = fits[idx].lineH;
+      drawText(ctx, f.label, M, fy + 26, '700 23px ' + SANS, PALETTE.accent, 'left');
       const firstBase = fy + 26 + 16 + fit.size;
       setFont(ctx, '500 ' + fit.size + 'px ' + SANS, PALETTE.ink, 'left');
       fit.lines.forEach(function (ln, i) {
@@ -641,13 +673,15 @@
       const lastBase = firstBase + (fit.lines.length - 1) * lineH;
       fy = lastBase + 22;
       if (idx < facts.length - 1) {
+        const nextTop = fy + gap;
+        const dividerY = Math.round((fy + nextTop) / 2);
         ctx.strokeStyle = PALETTE.line;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(M, fy);
-        ctx.lineTo(R, fy);
+        ctx.moveTo(M, dividerY);
+        ctx.lineTo(R, dividerY);
         ctx.stroke();
-        fy += 34;
+        fy = nextTop;
       }
     });
 
@@ -655,8 +689,8 @@
     ctx.strokeStyle = PALETTE.ink;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(M, 1176);
-    ctx.lineTo(R, 1176);
+    ctx.moveTo(M, footerLineY);
+    ctx.lineTo(R, footerLineY);
     ctx.stroke();
 
     ctx.save();
