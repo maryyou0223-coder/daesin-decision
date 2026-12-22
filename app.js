@@ -839,13 +839,23 @@
 
     const fromHash = readHash();
     if (fromHash) {
-      fillFromState(fromHash);
-      currentState = fromHash;
-      currentDecision = computeDecision(fromHash);
-      renderResult(currentDecision);
-      showResult();
+      applyState(fromHash);
     }
   }
+
+  function applyState(state) {
+    fillFromState(state);
+    currentState = state;
+    currentDecision = computeDecision(state);
+    renderResult(currentDecision);
+    showResult();
+  }
+
+  // 주소만 바꿔서 공유 링크를 여는 경우에도 결과를 바로 보여 준다
+  window.addEventListener('hashchange', function () {
+    const state = readHash();
+    if (state) applyState(state);
+  });
 
   init();
 })();
