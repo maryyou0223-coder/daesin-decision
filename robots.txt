@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maryyou0223-coder.github.io/daesin-decision/sitemap.xml

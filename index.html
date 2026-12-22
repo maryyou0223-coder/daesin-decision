@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>대신결정해드립니다 — A 할까 B 할까, 딱 정해 드립니다</title>
+  <meta name="description" content="긴 사주 풀이 말고, 고민 한 줄과 선택지 A·B, 생년월일만 넣으면 오늘의 답을 하나만 딱 정해 드립니다. 무료, 서버 저장 없음.">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="대신결정해드립니다">
+  <meta property="og:title" content="대신결정해드립니다 — A 할까 B 할까, 딱 정해 드립니다">
+  <meta property="og:description" content="고민 한 줄, 선택지 둘, 생년월일. 오늘의 답을 하나만 딱 정해 드립니다. 무료.">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://maryyou0223-coder.github.io/daesin-decision/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://maryyou0223-coder.github.io/daesin-decision/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page" id="top">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="대신결정해드립니다 처음으로">대신결정해드립니다</a>
+      <span class="topbar-meta">NO. 001 · 무료 · 3초</span>
+    </header>
+
+    <main>
+      <!-- 입력 화면 -->
+      <section id="view-input" class="view" aria-labelledby="hero-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">사주로 보는 오늘의 A/B</p>
+            <h1 id="hero-title">고민은 길게,<br><em>결론은 한 줄.</em></h1>
+            <p class="lede">긴 사주 풀이 말고, A 할까 B 할까만 딱 정해 드립니다.</p>
+          </div>
+          <div class="hero-seal" aria-hidden="true">
+            <span>대신</span>
+            <strong>결정</strong>
+          </div>
+        </div>
+
+        <form id="decision-form" class="decision-form" novalidate>
+          <fieldset class="presets">
+            <legend>빠른 고민 고르기</legend>
+            <div class="chips" id="preset-chips">
+              <button type="button" class="chip" data-q="연락할까 말까" data-a="연락한다" data-b="참는다">연락할까 말까</button>
+              <button type="button" class="chip" data-q="이직할까 버틸까" data-a="이직한다" data-b="버틴다">이직할까 버틸까</button>
+              <button type="button" class="chip" data-q="지금 살까 참을까" data-a="지금 산다" data-b="참는다">지금 살까 참을까</button>
+              <button type="button" class="chip" data-q="오늘 만날까 쉴까" data-a="오늘 만난다" data-b="오늘 쉰다">오늘 만날까 쉴까</button>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="question"><span class="num">01</span> 고민 한 줄</label>
+            <input id="question" name="question" type="text" maxlength="60" placeholder="예: 그 사람한테 연락할까 말까" autocomplete="off" required>
+          </div>
+
+          <div class="field field-row">
+            <div class="field-cell">
+              <label for="optA"><span class="num">02</span> 선택지 A</label>
+              <input id="optA" name="optA" type="text" maxlength="20" placeholder="예: 연락한다" autocomplete="off" required>
+            </div>
+            <div class="field-cell">
+              <label for="optB"><span class="num">02</span> 선택지 B</label>
+              <input id="optB" name="optB" type="text" maxlength="20" placeholder="예: 참는다" autocomplete="off" required>
+            </div>
+          </div>
+
+          <div class="field field-row date-row">
+            <div class="field-cell">
+              <label for="birthdate"><span class="num">03</span> 생년월일</label>
+              <input id="birthdate" name="birthdate" type="date" min="1900-01-01" required>
+            </div>
+            <div class="field-cell">
+              <label for="birthtime"><span class="num">04</span> 태어난 시간 <small>선택</small></label>
+              <select id="birthtime" name="birthtime">
+                <option value="모름" selected>모름</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button type="submit" class="cta">대신 결정 받기 <span class="cta-arrow" aria-hidden="true">→</span></button>
+          <p class="fineprint">입력한 내용은 브라우저 밖으로 나가지 않아요. 서버 저장 없음.</p>
+        </form>
+      </section>
+
+      <!-- 결과 화면 -->
+      <section id="view-result" class="view" aria-labelledby="result-heading" hidden>
+        <div class="result-toolbar">
+          <p class="eyebrow" id="result-heading">오늘의 결정서</p>
+          <button type="button" class="link-btn" id="btn-new-top">다시 결정받기</button>
+        </div>
+
+        <article class="card" id="share-card" aria-live="polite">
+          <header class="card-top">
+            <span class="card-brand">대신결정해드립니다</span>
+            <span class="card-no" id="card-no">NO. 00000000-000</span>
+          </header>
+
+          <div class="card-question-wrap">
+            <p class="card-label">오늘의 고민</p>
+            <h2 class="card-question" id="card-question">고민</h2>
+          </div>
+
+          <div class="card-verdict">
+            <div class="verdict-badge" id="card-badge" aria-hidden="true">A</div>
+            <div class="verdict-main">
+              <p class="verdict-kicker" id="card-kicker">A 선택</p>
+              <p class="verdict-option" id="card-option">선택지</p>
+            </div>
+          </div>
+
+          <div class="meter">
+            <div class="meter-head">
+              <span>결정 확신도</span>
+              <strong id="card-pct">0%</strong>
+            </div>
+            <div class="meter-track" role="img" aria-label="결정 확신도 막대" id="card-meter-track">
+              <div class="meter-fill" id="card-meter"></div>
+            </div>
+          </div>
+
+          <dl class="card-facts">
+            <div>
+              <dt>한 줄 근거</dt>
+              <dd id="card-reason">근거</dd>
+            </div>
+            <div>
+              <dt>추천 타이밍</dt>
+              <dd id="card-timing">타이밍</dd>
+            </div>
+            <div>
+              <dt>오늘 피할 것</dt>
+              <dd id="card-avoid">피할 것</dd>
+            </div>
+          </dl>
+
+          <footer class="card-foot">
+            <div class="seal" aria-hidden="true">결정</div>
+            <div class="foot-text">
+              <span class="foot-master" id="card-daymaster">일간</span>
+              <span class="foot-date" id="card-date">날짜</span>
+            </div>
+          </footer>
+        </article>
+
+        <div class="actions">
+          <button type="button" class="cta cta-accent" id="btn-save">결과 이미지 저장</button>
+          <div class="actions-row">
+            <button type="button" class="btn-ghost" id="btn-copy">링크 복사</button>
+            <button type="button" class="btn-ghost" id="btn-again">다시 결정받기</button>
+          </div>
+          <p class="status-note" id="action-note" role="status"></p>
+        </div>
+
+        <section class="waitlist" aria-labelledby="waitlist-title">
+          <p class="eyebrow">출시 예정</p>
+          <h2 id="waitlist-title">더 깊은 개인 사주 리포트</h2>
+          <p class="waitlist-copy">생년월일시와 질문을 깊게 반영한 1:1 심화 결정 리포트(3,900원 예정)를 준비 중입니다. 출시 알림을 남기시면 가장 먼저 보내 드릴게요.</p>
+          <form id="waitlist-form" novalidate>
+            <label class="sr-only" for="waitlist-email">이메일 주소</label>
+            <input id="waitlist-email" name="email" type="email" maxlength="80" placeholder="이메일 주소" autocomplete="email" required>
+            <label class="check">
+              <input type="checkbox" id="waitlist-pay">
+              <span>결제 기능 열리면 알려주세요</span>
+            </label>
+            <button type="submit" class="btn-ghost">알림 신청</button>
+          </form>
+          <p class="status-note" id="waitlist-note" role="status"></p>
+        </section>
+      </section>
+
+      <noscript>
+        <p class="noscript-note">대신결정해드립니다는 브라우저에서 계산하는 무료 도구예요. 자바스크립트를 켜면 결과를 바로 볼 수 있어요.</p>
+      </noscript>
+    </main>
+
+    <footer class="site-footer">
+      <p class="disclaimer">대신결정해드립니다는 생년월일과 오늘 날짜로 계산하는 재미용 결정 가이드예요. 법률·의료·투자 같은 전문적인 조언이 아니니, 중요한 결정은 스스로 한 번 더 확인해 주세요.</p>
+      <p class="footer-meta">2026 대신결정해드립니다 · 무료 · 광고 없음</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
